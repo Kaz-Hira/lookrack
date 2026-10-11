@@ -1,0 +1,5 @@
+# GitHub Pages(Jekyll)の設定。最小限。
+title: LookRack
+description: 持っていないレンズの描写を借りる、Mac 用の RAW 現像アプリ
+theme: jekyll-theme-minimal
+lang: ja
