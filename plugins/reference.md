@@ -105,7 +105,7 @@ LookRack の画面では、プラグインのノードは**利用者の調整よ
 | `rgb` | `rgb`(3要素) |
 | `bands8` | `values`(8色域ぶん: 赤・橙・黄・緑・アクア・青・紫・マゼンタ) |
 | `matrix3x3` | `m`(9要素、行優先) |
-| `curve` | `domain`、`interp`、`points`(`[x, y]` の配列、0〜1)、省略可で `pointsR` `pointsG` `pointsB` |
+| `curve` | `domain`、`interp`(`"linear"` か `"monotone-cubic"`。後者は計算版 7 以降で滑らかに補間し、はみ出さない)、`points`(`[x, y]` の配列、0〜1、x 昇順。点の数・間隔は任意)、省略可で `pointsR` `pointsG` `pointsB` |
 | `asset-ref` | `kind`(`lut3d`)、`path`(パッケージ内の相対パス)、`sha256`、`inputDomain`、`exposed` |
 | `lens-model` | `model`、`terms`(係数の配列)、`exposed` |
 | `lens-ref` | `maker` `model` `focal` `source`、省略可で `aperture` `calibCropFactor` `calibAspectRatio`。**由来の記録で、描画には効きません** |

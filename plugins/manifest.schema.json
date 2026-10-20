@@ -345,7 +345,8 @@
           "type": "string"
         },
         "interp": {
-          "type": "string"
+          "type": "string",
+          "enum": ["linear", "monotone-cubic"]
         },
         "points": {
           "type": "array",
