@@ -1,0 +1,1796 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kaz-hira.github.io/lookrack/plugins/manifest.schema.json",
+  "title": "LookRack plugin manifest (manifestSchema 1, engineApi 2)",
+  "description": "LookRack 1.2 以降のプラグインの manifest.json。手で保守し、Tests/DevelopKitTests/SchemaSyncTests.swift が実装との一致を検査する。",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "manifestSchema": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "description": "逆ドメイン形式。配るなら com.local.* は不可。",
+      "pattern": "^[a-z]([a-z0-9-]*[a-z0-9])?(\\.[a-z]([a-z0-9-]*[a-z0-9])?)+$"
+    },
+    "version": {
+      "type": "string",
+      "description": "SemVer(MAJOR.MINOR.PATCH)。",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "engineApi": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ]
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "author": {
+          "type": "string"
+        },
+        "thumbnail": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "authoredProcessVersion": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "name",
+        "author"
+      ]
+    },
+    "stack": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/link"
+      }
+    }
+  },
+  "required": [
+    "manifestSchema",
+    "id",
+    "version",
+    "engineApi",
+    "meta",
+    "stack"
+  ],
+  "$defs": {
+    "uiMeta": {
+      "type": "object",
+      "description": "つまみの表示。label / min / max / step はすべて必須。",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "step": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "label",
+        "min",
+        "max",
+        "step"
+      ]
+    },
+    "scalarParam": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "scalar"
+        },
+        "value": {
+          "type": "number"
+        },
+        "reference": {
+          "type": "string",
+          "enum": [
+            "absolute",
+            "relative"
+          ]
+        },
+        "includeInLook": {
+          "type": "boolean"
+        },
+        "exposed": {
+          "type": "boolean"
+        },
+        "ui": {
+          "$ref": "#/$defs/uiMeta"
+        }
+      },
+      "required": [
+        "type",
+        "value",
+        "reference",
+        "includeInLook",
+        "exposed"
+      ]
+    },
+    "intParam": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "int"
+        },
+        "value": {
+          "type": "integer"
+        },
+        "reference": {
+          "type": "string",
+          "enum": [
+            "absolute",
+            "relative"
+          ]
+        },
+        "includeInLook": {
+          "type": "boolean"
+        },
+        "exposed": {
+          "type": "boolean"
+        },
+        "ui": {
+          "$ref": "#/$defs/uiMeta"
+        }
+      },
+      "required": [
+        "type",
+        "value",
+        "reference",
+        "includeInLook",
+        "exposed"
+      ]
+    },
+    "enumParam": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "enum"
+        },
+        "value": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "reference": {
+          "type": "string",
+          "enum": [
+            "absolute",
+            "relative"
+          ]
+        },
+        "includeInLook": {
+          "type": "boolean"
+        },
+        "exposed": {
+          "type": "boolean"
+        },
+        "ui": {
+          "$ref": "#/$defs/uiMeta"
+        }
+      },
+      "required": [
+        "type",
+        "value",
+        "options",
+        "reference",
+        "includeInLook",
+        "exposed"
+      ]
+    },
+    "rgbParam": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "rgb"
+        },
+        "rgb": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "reference": {
+          "type": "string",
+          "enum": [
+            "absolute",
+            "relative"
+          ]
+        },
+        "includeInLook": {
+          "type": "boolean"
+        },
+        "exposed": {
+          "type": "boolean"
+        },
+        "ui": {
+          "$ref": "#/$defs/uiMeta"
+        }
+      },
+      "required": [
+        "type",
+        "rgb",
+        "reference",
+        "includeInLook",
+        "exposed"
+      ]
+    },
+    "bandsParam": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "bands8"
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 8,
+          "maxItems": 8
+        },
+        "reference": {
+          "type": "string",
+          "enum": [
+            "absolute",
+            "relative"
+          ]
+        },
+        "includeInLook": {
+          "type": "boolean"
+        },
+        "exposed": {
+          "type": "boolean"
+        },
+        "ui": {
+          "$ref": "#/$defs/uiMeta"
+        }
+      },
+      "required": [
+        "type",
+        "values",
+        "reference",
+        "includeInLook",
+        "exposed"
+      ]
+    },
+    "matrixParam": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "matrix3x3"
+        },
+        "m": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 9,
+          "maxItems": 9
+        },
+        "reference": {
+          "type": "string",
+          "enum": [
+            "absolute",
+            "relative"
+          ]
+        },
+        "includeInLook": {
+          "type": "boolean"
+        },
+        "exposed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type",
+        "m",
+        "reference",
+        "includeInLook",
+        "exposed"
+      ]
+    },
+    "curveParam": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "curve"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "interp": {
+          "type": "string"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 2
+        },
+        "pointsR": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 2
+        },
+        "pointsG": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 2
+        },
+        "pointsB": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 2
+        },
+        "reference": {
+          "type": "string",
+          "enum": [
+            "absolute",
+            "relative"
+          ]
+        },
+        "includeInLook": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type",
+        "domain",
+        "interp",
+        "points",
+        "reference",
+        "includeInLook"
+      ]
+    },
+    "assetRefParam": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "asset-ref"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string",
+          "description": "マニフェストからの相対パス。.. や絶対パスは不可。",
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "inputDomain": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string",
+          "enum": [
+            "absolute",
+            "relative"
+          ]
+        },
+        "includeInLook": {
+          "type": "boolean"
+        },
+        "exposed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type",
+        "kind",
+        "path",
+        "reference",
+        "includeInLook",
+        "exposed"
+      ]
+    },
+    "lensModelParam": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "lens-model"
+        },
+        "model": {
+          "type": "string"
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "includeInLook": {
+          "type": "boolean"
+        },
+        "exposed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type",
+        "model",
+        "terms",
+        "includeInLook",
+        "exposed"
+      ]
+    },
+    "lensRefParam": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "lens-ref"
+        },
+        "maker": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "focal": {
+          "type": "number"
+        },
+        "aperture": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string"
+        },
+        "calibCropFactor": {
+          "type": "number"
+        },
+        "calibAspectRatio": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "type",
+        "maker",
+        "model",
+        "focal",
+        "source"
+      ]
+    },
+    "mask": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "none",
+            "radial",
+            "linear",
+            "luminosity",
+            "focus"
+          ]
+        },
+        "invert": {
+          "type": "boolean"
+        },
+        "feather": {
+          "type": "number"
+        },
+        "center": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "radius": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "start": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "end": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "rangeLow": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "rangeHigh": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "type",
+        "invert",
+        "feather"
+      ]
+    },
+    "node-tone-curve": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "tone-curve"
+        },
+        "slot": {
+          "type": "string",
+          "enum": [
+            "profile",
+            "lens",
+            "tone",
+            "color-grade",
+            "finish"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "intensity": {
+          "$ref": "#/$defs/scalarParam"
+        },
+        "mask": {
+          "$ref": "#/$defs/mask"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "curve": {
+              "$ref": "#/$defs/curveParam"
+            }
+          },
+          "required": [
+            "curve"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "slot",
+        "enabled",
+        "intensity",
+        "mask",
+        "params"
+      ]
+    },
+    "node-tone-map": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "tone-map"
+        },
+        "slot": {
+          "type": "string",
+          "enum": [
+            "profile",
+            "lens",
+            "tone",
+            "color-grade",
+            "finish"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "intensity": {
+          "$ref": "#/$defs/scalarParam"
+        },
+        "mask": {
+          "$ref": "#/$defs/mask"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "preset": {
+              "$ref": "#/$defs/enumParam"
+            }
+          },
+          "required": [
+            "preset"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "slot",
+        "enabled",
+        "intensity",
+        "mask",
+        "params"
+      ]
+    },
+    "node-lut3d": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "lut3d"
+        },
+        "slot": {
+          "type": "string",
+          "enum": [
+            "profile",
+            "lens",
+            "tone",
+            "color-grade",
+            "finish"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "intensity": {
+          "$ref": "#/$defs/scalarParam"
+        },
+        "mask": {
+          "$ref": "#/$defs/mask"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "lut": {
+              "$ref": "#/$defs/assetRefParam"
+            }
+          },
+          "required": [
+            "lut"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "slot",
+        "enabled",
+        "intensity",
+        "mask",
+        "params"
+      ]
+    },
+    "node-saturation": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "saturation"
+        },
+        "slot": {
+          "type": "string",
+          "enum": [
+            "profile",
+            "lens",
+            "tone",
+            "color-grade",
+            "finish"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "intensity": {
+          "$ref": "#/$defs/scalarParam"
+        },
+        "mask": {
+          "$ref": "#/$defs/mask"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "saturation": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "vibrance": {
+              "$ref": "#/$defs/scalarParam"
+            }
+          },
+          "required": [
+            "saturation",
+            "vibrance"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "slot",
+        "enabled",
+        "intensity",
+        "mask",
+        "params"
+      ]
+    },
+    "node-vignette": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "vignette"
+        },
+        "slot": {
+          "type": "string",
+          "enum": [
+            "profile",
+            "lens",
+            "tone",
+            "color-grade",
+            "finish"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "intensity": {
+          "$ref": "#/$defs/scalarParam"
+        },
+        "mask": {
+          "$ref": "#/$defs/mask"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "midpoint": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "feather": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "roundness": {
+              "$ref": "#/$defs/scalarParam"
+            }
+          },
+          "required": [
+            "amount",
+            "midpoint",
+            "feather",
+            "roundness"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "slot",
+        "enabled",
+        "intensity",
+        "mask",
+        "params"
+      ]
+    },
+    "node-sharpen": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "sharpen"
+        },
+        "slot": {
+          "type": "string",
+          "enum": [
+            "profile",
+            "lens",
+            "tone",
+            "color-grade",
+            "finish"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "intensity": {
+          "$ref": "#/$defs/scalarParam"
+        },
+        "mask": {
+          "$ref": "#/$defs/mask"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "radius": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "threshold": {
+              "$ref": "#/$defs/scalarParam"
+            }
+          },
+          "required": [
+            "amount",
+            "radius"
+          ]
+        },
+        "referenceResolution": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "slot",
+        "enabled",
+        "intensity",
+        "mask",
+        "params"
+      ]
+    },
+    "node-grain": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "grain"
+        },
+        "slot": {
+          "type": "string",
+          "enum": [
+            "profile",
+            "lens",
+            "tone",
+            "color-grade",
+            "finish"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "intensity": {
+          "$ref": "#/$defs/scalarParam"
+        },
+        "mask": {
+          "$ref": "#/$defs/mask"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "size": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "midtoneBias": {
+              "$ref": "#/$defs/scalarParam"
+            }
+          },
+          "required": [
+            "amount",
+            "size"
+          ]
+        },
+        "referenceResolution": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "slot",
+        "enabled",
+        "intensity",
+        "mask",
+        "params"
+      ]
+    },
+    "node-matrix-profile": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "matrix-profile"
+        },
+        "slot": {
+          "type": "string",
+          "enum": [
+            "profile",
+            "lens",
+            "tone",
+            "color-grade",
+            "finish"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "intensity": {
+          "$ref": "#/$defs/scalarParam"
+        },
+        "mask": {
+          "$ref": "#/$defs/mask"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "matrix": {
+              "$ref": "#/$defs/matrixParam"
+            }
+          },
+          "required": [
+            "matrix"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "slot",
+        "enabled",
+        "intensity",
+        "mask",
+        "params"
+      ]
+    },
+    "node-color-balance": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "color-balance"
+        },
+        "slot": {
+          "type": "string",
+          "enum": [
+            "profile",
+            "lens",
+            "tone",
+            "color-grade",
+            "finish"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "intensity": {
+          "$ref": "#/$defs/scalarParam"
+        },
+        "mask": {
+          "$ref": "#/$defs/mask"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "lift": {
+              "$ref": "#/$defs/rgbParam"
+            },
+            "gamma": {
+              "$ref": "#/$defs/rgbParam"
+            },
+            "gain": {
+              "$ref": "#/$defs/rgbParam"
+            }
+          },
+          "required": [
+            "lift",
+            "gamma",
+            "gain"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "slot",
+        "enabled",
+        "intensity",
+        "mask",
+        "params"
+      ]
+    },
+    "node-hsl": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "hsl"
+        },
+        "slot": {
+          "type": "string",
+          "enum": [
+            "profile",
+            "lens",
+            "tone",
+            "color-grade",
+            "finish"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "intensity": {
+          "$ref": "#/$defs/scalarParam"
+        },
+        "mask": {
+          "$ref": "#/$defs/mask"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "hue": {
+              "$ref": "#/$defs/bandsParam"
+            },
+            "saturation": {
+              "$ref": "#/$defs/bandsParam"
+            },
+            "luminance": {
+              "$ref": "#/$defs/bandsParam"
+            }
+          },
+          "required": [
+            "hue",
+            "saturation",
+            "luminance"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "slot",
+        "enabled",
+        "intensity",
+        "mask",
+        "params"
+      ]
+    },
+    "node-parametric-tone": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "parametric-tone"
+        },
+        "slot": {
+          "type": "string",
+          "enum": [
+            "profile",
+            "lens",
+            "tone",
+            "color-grade",
+            "finish"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "intensity": {
+          "$ref": "#/$defs/scalarParam"
+        },
+        "mask": {
+          "$ref": "#/$defs/mask"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "contrast": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "highlights": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "shadows": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "whites": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "blacks": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "domain": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "contrast",
+            "highlights",
+            "shadows",
+            "whites",
+            "blacks",
+            "domain"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "slot",
+        "enabled",
+        "intensity",
+        "mask",
+        "params"
+      ]
+    },
+    "node-clarity": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "clarity"
+        },
+        "slot": {
+          "type": "string",
+          "enum": [
+            "profile",
+            "lens",
+            "tone",
+            "color-grade",
+            "finish"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "intensity": {
+          "$ref": "#/$defs/scalarParam"
+        },
+        "mask": {
+          "$ref": "#/$defs/mask"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "radius": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "midtoneBias": {
+              "$ref": "#/$defs/scalarParam"
+            }
+          },
+          "required": [
+            "amount",
+            "radius"
+          ]
+        },
+        "referenceResolution": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "slot",
+        "enabled",
+        "intensity",
+        "mask",
+        "params"
+      ]
+    },
+    "node-denoise": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "denoise"
+        },
+        "slot": {
+          "type": "string",
+          "enum": [
+            "profile",
+            "lens",
+            "tone",
+            "color-grade",
+            "finish"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "intensity": {
+          "$ref": "#/$defs/scalarParam"
+        },
+        "mask": {
+          "$ref": "#/$defs/mask"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "radius": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "threshold": {
+              "$ref": "#/$defs/scalarParam"
+            }
+          },
+          "required": [
+            "amount",
+            "radius"
+          ]
+        },
+        "referenceResolution": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "slot",
+        "enabled",
+        "intensity",
+        "mask",
+        "params"
+      ]
+    },
+    "node-lens-blur": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "lens-blur"
+        },
+        "slot": {
+          "type": "string",
+          "enum": [
+            "profile",
+            "lens",
+            "tone",
+            "color-grade",
+            "finish"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "intensity": {
+          "$ref": "#/$defs/scalarParam"
+        },
+        "mask": {
+          "$ref": "#/$defs/mask"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "radius": {
+              "$ref": "#/$defs/scalarParam"
+            }
+          },
+          "required": [
+            "amount",
+            "radius"
+          ]
+        },
+        "referenceResolution": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "slot",
+        "enabled",
+        "intensity",
+        "mask",
+        "params"
+      ]
+    },
+    "node-deblur": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "deblur"
+        },
+        "slot": {
+          "type": "string",
+          "enum": [
+            "profile",
+            "lens",
+            "tone",
+            "color-grade",
+            "finish"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "intensity": {
+          "$ref": "#/$defs/scalarParam"
+        },
+        "mask": {
+          "$ref": "#/$defs/mask"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "shape": {
+              "$ref": "#/$defs/enumParam"
+            },
+            "length": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "angle": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "iterations": {
+              "$ref": "#/$defs/scalarParam"
+            }
+          },
+          "required": [
+            "amount",
+            "shape",
+            "length",
+            "angle",
+            "iterations"
+          ]
+        },
+        "referenceResolution": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "slot",
+        "enabled",
+        "intensity",
+        "mask",
+        "params"
+      ]
+    },
+    "node-lens-correction": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "lens-correction"
+        },
+        "slot": {
+          "type": "string",
+          "enum": [
+            "profile",
+            "lens",
+            "tone",
+            "color-grade",
+            "finish"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "intensity": {
+          "$ref": "#/$defs/scalarParam"
+        },
+        "mask": {
+          "$ref": "#/$defs/mask"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "distortion": {
+              "$ref": "#/$defs/lensModelParam"
+            },
+            "vignetting": {
+              "$ref": "#/$defs/lensModelParam"
+            },
+            "tca": {
+              "$ref": "#/$defs/lensModelParam"
+            },
+            "distortionAmount": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "vignettingAmount": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "tcaAmount": {
+              "$ref": "#/$defs/scalarParam"
+            },
+            "edge": {
+              "$ref": "#/$defs/enumParam"
+            },
+            "lens": {
+              "$ref": "#/$defs/lensRefParam"
+            }
+          },
+          "required": [
+            "distortion",
+            "vignetting",
+            "tca",
+            "distortionAmount",
+            "vignettingAmount",
+            "tcaAmount",
+            "edge"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "slot",
+        "enabled",
+        "intensity",
+        "mask",
+        "params"
+      ]
+    },
+    "node": {
+      "type": "object",
+      "description": "ノード1個。知らない type は検査しない(エンジンは無効化して警告し、残りを適用する。§8)。",
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "tone-curve"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node-tone-curve"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "tone-map"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node-tone-map"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "lut3d"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node-lut3d"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "saturation"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node-saturation"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "vignette"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node-vignette"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "sharpen"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node-sharpen"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "grain"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node-grain"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "matrix-profile"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node-matrix-profile"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "color-balance"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node-color-balance"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "hsl"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node-hsl"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "parametric-tone"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node-parametric-tone"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "clarity"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node-clarity"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "denoise"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node-denoise"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "lens-blur"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node-lens-blur"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "deblur"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node-deblur"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "lens-correction"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node-lens-correction"
+          }
+        }
+      ]
+    },
+    "link": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "number"
+        },
+        "ui": {
+          "$ref": "#/$defs/uiMeta"
+        },
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "nodeIndex": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "key": {
+                "type": "string"
+              },
+              "scale": {
+                "type": "number"
+              },
+              "offset": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "nodeIndex",
+              "key",
+              "scale",
+              "offset"
+            ]
+          }
+        }
+      },
+      "required": [
+        "id",
+        "value",
+        "ui",
+        "targets"
+      ]
+    }
+  }
+}
